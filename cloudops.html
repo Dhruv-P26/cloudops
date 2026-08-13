@@ -47,6 +47,7 @@
             display: flex;
             flex-direction: column;
             gap: 30px;
+            flex-shrink: 0;
         }
 
         .brand {
@@ -75,6 +76,7 @@
             gap: 12px;
             font-weight: 500;
             transition: all 0.2s ease;
+            cursor: pointer;
         }
 
         .nav-links a:hover,
@@ -83,7 +85,7 @@
             color: var(--accent-blue);
         }
 
-        /* --- Main Content Area --- */
+        /* --- Main Workspace --- */
         main {
             flex: 1;
             padding: 30px;
@@ -119,6 +121,26 @@
 
         .btn-primary:hover {
             background-color: #2563eb;
+        }
+
+        .btn-danger {
+            background-color: var(--accent-red);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* --- View Visibility Management --- */
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active-view {
+            display: block;
         }
 
         /* --- Metric Cards Grid --- */
@@ -162,7 +184,7 @@
             margin-bottom: 15px;
         }
 
-        /* --- Table Section --- */
+        /* --- Tables Section --- */
         .table-header-controls {
             display: flex;
             justify-content: space-between;
@@ -170,7 +192,8 @@
             margin-bottom: 15px;
         }
 
-        .search-input {
+        .search-input,
+        .select-filter {
             background-color: var(--bg-sidebar);
             border: 1px solid var(--border-color);
             color: var(--text-primary);
@@ -204,17 +227,39 @@
             font-weight: 600;
         }
 
-        .status-badge.healthy {
+        .status-badge.healthy,
+        .status-badge.passed,
+        .status-badge.allow {
             background: rgba(16, 185, 129, 0.2);
             color: var(--accent-green);
         }
 
-        .status-badge.warning {
+        .status-badge.warning,
+        .status-badge.building {
             background: rgba(245, 158, 11, 0.2);
             color: var(--accent-yellow);
         }
 
-        /* --- Terminal Console Section --- */
+        .status-badge.failed,
+        .status-badge.deny {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--accent-red);
+        }
+
+        /* --- Terminal Logs View --- */
+        .full-terminal {
+            background-color: #000;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            font-family: 'Courier New', Courier, monospace;
+            color: #00ff66;
+            height: 500px;
+            overflow-y: auto;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
         .terminal-box {
             background-color: #000;
             border: 1px solid var(--border-color);
@@ -229,7 +274,7 @@
             line-height: 1.5;
         }
 
-        /* --- Deploy Modal Popup --- */
+        /* --- Modal Popup --- */
         .modal {
             display: none;
             position: fixed;
@@ -240,6 +285,7 @@
             background: rgba(0, 0, 0, 0.7);
             justify-content: center;
             align-items: center;
+            z-index: 100;
         }
 
         .modal-content {
@@ -247,7 +293,7 @@
             border: 1px solid var(--border-color);
             padding: 25px;
             border-radius: 12px;
-            width: 400px;
+            width: 420px;
         }
 
         .modal-content h3 {
@@ -291,7 +337,6 @@
             cursor: pointer;
         }
 
-        /* Responsiveness */
         @media (max-width: 992px) {
             body {
                 flex-direction: column;
@@ -316,120 +361,374 @@
             <i class="fa-solid fa-cloud"></i> CloudOps
         </div>
         <ul class="nav-links">
-            <li><a href="#" class="active"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
-            <li><a href="#"><i class="fa-solid fa-cubes"></i> Deployments</a></li>
-            <li><a href="#"><i class="fa-solid fa-network-wired"></i> Infrastructure</a></li>
-            <li><a href="#"><i class="fa-solid fa-terminal"></i> Terminal Logs</a></li>
-            <li><a href="#"><i class="fa-solid fa-shield-halved"></i> Security Rules</a></li>
+            <li><a class="active" onclick="switchView('dashboard', this)"><i class="fa-solid fa-gauge-high"></i>
+                    Dashboard</a></li>
+            <li><a onclick="switchView('deployments', this)"><i class="fa-solid fa-cubes"></i> Deployments</a></li>
+            <li><a onclick="switchView('infrastructure', this)"><i class="fa-solid fa-network-wired"></i>
+                    Infrastructure</a></li>
+            <li><a onclick="switchView('terminal', this)"><i class="fa-solid fa-terminal"></i> Terminal Logs</a></li>
+            <li><a onclick="switchView('security', this)"><i class="fa-solid fa-shield-halved"></i> Security Rules</a>
+            </li>
         </ul>
     </aside>
 
     <!-- Main Workspace -->
     <main>
-        <header>
-            <div>
-                <h2>DevOps Operational Center</h2>
-                <p style="color: var(--text-secondary); font-size: 0.9rem;">Real-time node status and container health
-                    metrics.</p>
-            </div>
-            <div class="header-actions">
-                <button class="btn-primary" onclick="openModal()"><i class="fa-solid fa-plus"></i> Deploy
-                    Service</button>
-            </div>
-        </header>
 
-        <!-- Metric Cards -->
-        <div class="metrics-grid">
-            <div class="card metric-card">
-                <h3>Active Pods</h3>
-                <div class="value">48 / 50</div>
-            </div>
-            <div class="card metric-card">
-                <h3>Avg CPU Utilization</h3>
-                <div class="value" style="color: var(--accent-blue);">34%</div>
-            </div>
-            <div class="card metric-card">
-                <h3>Memory Usage</h3>
-                <div class="value" style="color: var(--accent-yellow);">72%</div>
-            </div>
-            <div class="card metric-card">
-                <h3>System Status</h3>
-                <div class="value" style="color: var(--accent-green); font-size: 1.5rem;"><i
-                        class="fa-solid fa-check-circle"></i> Operational</div>
-            </div>
-        </div>
+        <!-- ================= 1. DASHBOARD VIEW ================= -->
+        <section id="view-dashboard" class="view-section active-view">
+            <header>
+                <div>
+                    <h2>DevOps Operational Center</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Real-time node status and container
+                        health metrics.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-primary" onclick="openModal('deployModal')"><i class="fa-solid fa-plus"></i>
+                        Deploy Service</button>
+                </div>
+            </header>
 
-        <!-- Charts Grid -->
-        <div class="charts-grid">
-            <div class="card chart-box">
-                <h3>Network Traffic (Requests / sec)</h3>
-                <canvas id="trafficChart"></canvas>
+            <div class="metrics-grid">
+                <div class="card metric-card">
+                    <h3>Active Pods</h3>
+                    <div class="value">48 / 50</div>
+                </div>
+                <div class="card metric-card">
+                    <h3>Avg CPU Utilization</h3>
+                    <div class="value" style="color: var(--accent-blue);">34%</div>
+                </div>
+                <div class="card metric-card">
+                    <h3>Memory Usage</h3>
+                    <div class="value" style="color: var(--accent-yellow);">72%</div>
+                </div>
+                <div class="card metric-card">
+                    <h3>System Status</h3>
+                    <div class="value" style="color: var(--accent-green); font-size: 1.5rem;"><i
+                            class="fa-solid fa-check-circle"></i> Operational</div>
+                </div>
             </div>
-            <div class="card chart-box">
-                <h3>Cluster Load Breakdown</h3>
-                <canvas id="clusterChart"></canvas>
-            </div>
-        </div>
 
-        <!-- Services Table -->
-        <div class="card">
-            <div class="table-header-controls">
-                <h3>Managed Services</h3>
-                <input type="text" id="searchInput" class="search-input" placeholder="Filter services..."
-                    onkeyup="filterTable()">
+            <div class="charts-grid">
+                <div class="card chart-box">
+                    <h3>Network Traffic (Requests / sec)</h3>
+                    <canvas id="trafficChart"></canvas>
+                </div>
+                <div class="card chart-box">
+                    <h3>Cluster Load Breakdown</h3>
+                    <canvas id="clusterChart"></canvas>
+                </div>
             </div>
-            <table id="serviceTable">
-                <thead>
-                    <tr>
-                        <th>Service Name</th>
-                        <th>Type</th>
-                        <th>Environment</th>
-                        <th>Health Status</th>
-                        <th>Uptime</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>auth-service-api</td>
-                        <td>Node.js Container</td>
-                        <td>Production</td>
-                        <td><span class="status-badge healthy">HEALTHY</span></td>
-                        <td>99.99%</td>
-                    </tr>
-                    <tr>
-                        <td>payment-gateway-worker</td>
-                        <td>Python Microservice</td>
-                        <td>Production</td>
-                        <td><span class="status-badge healthy">HEALTHY</span></td>
-                        <td>99.95%</td>
-                    </tr>
-                    <tr>
-                        <td>postgresql-primary-db</td>
-                        <td>Database Node</td>
-                        <td>Production</td>
-                        <td><span class="status-badge warning">HIGH MEMORY</span></td>
-                        <td>99.80%</td>
-                    </tr>
-                    <tr>
-                        <td>redis-cache-cluster</td>
-                        <td>In-Memory Cache</td>
-                        <td>Staging</td>
-                        <td><span class="status-badge healthy">HEALTHY</span></td>
-                        <td>100.0%</td>
-                    </tr>
-                </tbody>
-            </table>
 
-            <!-- Real-time Terminal Log Feed -->
-            <h3 style="margin-top: 25px; font-size: 1rem;">Live Deployment Logs</h3>
-            <div class="terminal-box" id="terminalConsole">
-                [SYSTEM] Initializing Prometheus Monitoring Agent...<br>
-                [INFO] Kubernetes Cluster k8s-prod-us-east-1 state: SYNCED.<br>
+            <div class="card">
+                <div class="table-header-controls">
+                    <h3>Managed Services</h3>
+                    <input type="text" class="search-input" placeholder="Filter services..."
+                        onkeyup="filterTable(this, 'serviceTable')">
+                </div>
+                <table id="serviceTable">
+                    <thead>
+                        <tr>
+                            <th>Service Name</th>
+                            <th>Type</th>
+                            <th>Environment</th>
+                            <th>Health Status</th>
+                            <th>Uptime</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>auth-service-api</td>
+                            <td>Node.js Container</td>
+                            <td>Production</td>
+                            <td><span class="status-badge healthy">HEALTHY</span></td>
+                            <td>99.99%</td>
+                        </tr>
+                        <tr>
+                            <td>payment-gateway-worker</td>
+                            <td>Python Microservice</td>
+                            <td>Production</td>
+                            <td><span class="status-badge healthy">HEALTHY</span></td>
+                            <td>99.95%</td>
+                        </tr>
+                        <tr>
+                            <td>postgresql-primary-db</td>
+                            <td>Database Node</td>
+                            <td>Production</td>
+                            <td><span class="status-badge warning">HIGH MEMORY</span></td>
+                            <td>99.80%</td>
+                        </tr>
+                        <tr>
+                            <td>redis-cache-cluster</td>
+                            <td>In-Memory Cache</td>
+                            <td>Staging</td>
+                            <td><span class="status-badge healthy">HEALTHY</span></td>
+                            <td>100.0%</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3 style="margin-top: 25px; font-size: 1rem;">Live Deployment Logs</h3>
+                <div class="terminal-box" id="terminalConsole">
+                    [SYSTEM] Initializing Prometheus Monitoring Agent...<br>
+                    [INFO] Kubernetes Cluster k8s-prod-us-east-1 state: SYNCED.<br>
+                </div>
             </div>
-        </div>
+        </section>
+
+        <!-- ================= 2. DEPLOYMENTS VIEW ================= -->
+        <section id="view-deployments" class="view-section">
+            <header>
+                <div>
+                    <h2>CI/CD Pipeline & Deployments</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Manage deployment pipelines and release
+                        history.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-primary" onclick="openModal('deployModal')"><i class="fa-solid fa-rocket"></i>
+                        New Deployment</button>
+                </div>
+            </header>
+
+            <div class="metrics-grid">
+                <div class="card metric-card">
+                    <h3>Total Builds Today</h3>
+                    <div class="value">24</div>
+                </div>
+                <div class="card metric-card">
+                    <h3>Success Rate</h3>
+                    <div class="value" style="color: var(--accent-green);">95.8%</div>
+                </div>
+                <div class="card metric-card">
+                    <h3>Avg Deployment Time</h3>
+                    <div class="value" style="color: var(--accent-blue);">2m 14s</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="table-header-controls">
+                    <h3>Deployment History</h3>
+                    <input type="text" class="search-input" placeholder="Search builds..."
+                        onkeyup="filterTable(this, 'deployTable')">
+                </div>
+                <table id="deployTable">
+                    <thead>
+                        <tr>
+                            <th>Pipeline ID</th>
+                            <th>Service</th>
+                            <th>Commit Hash</th>
+                            <th>Branch</th>
+                            <th>Status</th>
+                            <th>Duration</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#PIPE-8042</td>
+                            <td>auth-service-api</td>
+                            <td><code>a1f89c2</code></td>
+                            <td>main</td>
+                            <td><span class="status-badge passed">PASSED</span></td>
+                            <td>1m 45s</td>
+                        </tr>
+                        <tr>
+                            <td>#PIPE-8041</td>
+                            <td>frontend-react-app</td>
+                            <td><code>7e3d211</code></td>
+                            <td>feature/cart</td>
+                            <td><span class="status-badge building">BUILDING</span></td>
+                            <td>0m 32s</td>
+                        </tr>
+                        <tr>
+                            <td>#PIPE-8040</td>
+                            <td>payment-gateway-worker</td>
+                            <td><code>f90a12b</code></td>
+                            <td>hotfix/stripe</td>
+                            <td><span class="status-badge failed">FAILED</span></td>
+                            <td>3m 10s</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ================= 3. INFRASTRUCTURE VIEW ================= -->
+        <section id="view-infrastructure" class="view-section">
+            <header>
+                <div>
+                    <h2>Cloud Infrastructure & Nodes</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Monitor cluster instances and virtual
+                        machines.</p>
+                </div>
+            </header>
+
+            <div class="metrics-grid">
+                <div class="card metric-card">
+                    <h3>Total EC2 Nodes</h3>
+                    <div class="value">12</div>
+                </div>
+                <div class="card metric-card">
+                    <h3>Active Regions</h3>
+                    <div class="value" style="color: var(--accent-blue);">3</div>
+                </div>
+                <div class="card metric-card">
+                    <h3>Est. Monthly Cost</h3>
+                    <div class="value" style="color: var(--accent-yellow);">$420.50</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="table-header-controls">
+                    <h3>Compute Instances</h3>
+                    <input type="text" class="search-input" placeholder="Filter instances..."
+                        onkeyup="filterTable(this, 'infraTable')">
+                </div>
+                <table id="infraTable">
+                    <thead>
+                        <tr>
+                            <th>Instance ID</th>
+                            <th>Region</th>
+                            <th>Instance Type</th>
+                            <th>Public IP</th>
+                            <th>CPU Usage</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>i-0a8f9c1234</td>
+                            <td>ap-south-1 (Mumbai)</td>
+                            <td>t3.medium</td>
+                            <td>3.110.122.93</td>
+                            <td>18%</td>
+                            <td><span class="status-badge healthy">RUNNING</span></td>
+                        </tr>
+                        <tr>
+                            <td>i-0b7e2d5678</td>
+                            <td>us-east-1 (N. Virginia)</td>
+                            <td>c5.xlarge</td>
+                            <td>54.210.43.12</td>
+                            <td>64%</td>
+                            <td><span class="status-badge healthy">RUNNING</span></td>
+                        </tr>
+                        <tr>
+                            <td>i-0c9f1a9012</td>
+                            <td>eu-central-1 (Frankfurt)</td>
+                            <td>t3.large</td>
+                            <td>18.195.88.201</td>
+                            <td>0%</td>
+                            <td><span class="status-badge warning">STOPPED</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ================= 4. TERMINAL LOGS VIEW ================= -->
+        <section id="view-terminal" class="view-section">
+            <header>
+                <div>
+                    <h2>Live Terminal Logs Console</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Full streaming log output from all
+                        active containers and clusters.</p>
+                </div>
+                <div class="header-actions">
+                    <select class="select-filter" id="logLevelFilter">
+                        <option value="ALL">All Levels</option>
+                        <option value="INFO">INFO Only</option>
+                        <option value="WARNING">WARNING Only</option>
+                        <option value="ERROR">ERROR Only</option>
+                    </select>
+                    <button class="btn-secondary" onclick="clearTerminalLogs()"><i class="fa-solid fa-trash"></i> Clear
+                        Logs</button>
+                </div>
+            </header>
+
+            <div class="card">
+                <div class="full-terminal" id="fullTerminalConsole">
+                    [SYSTEM] Connecting to CloudWatch Log Stream (k8s-cluster-prod)...<br>
+                    [INFO] Stream established with socket 10.0.4.12:8080.<br>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 5. SECURITY RULES VIEW ================= -->
+        <section id="view-security" class="view-section">
+            <header>
+                <div>
+                    <h2>Security Rules & Ingress Groups</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Network firewalls, open ports, and IP
+                        access rules.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-primary" onclick="openModal('securityModal')"><i
+                            class="fa-solid fa-shield-plus"></i> Add Security Rule</button>
+                </div>
+            </header>
+
+            <div class="card">
+                <div class="table-header-controls">
+                    <h3>Active Security Firewall Rules</h3>
+                    <input type="text" class="search-input" placeholder="Search rules..."
+                        onkeyup="filterTable(this, 'securityTable')">
+                </div>
+                <table id="securityTable">
+                    <thead>
+                        <tr>
+                            <th>Rule ID</th>
+                            <th>Type</th>
+                            <th>Protocol</th>
+                            <th>Port Range</th>
+                            <th>Source / CIDR</th>
+                            <th>Action</th>
+                            <th>Remove</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>SEC-101</td>
+                            <td>HTTP Web Traffic</td>
+                            <td>TCP</td>
+                            <td>80</td>
+                            <td>0.0.0.0/0</td>
+                            <td><span class="status-badge allow">ALLOW</span></td>
+                            <td><button class="btn-danger" onclick="deleteRow(this)">Delete</button></td>
+                        </tr>
+                        <tr>
+                            <td>SEC-102</td>
+                            <td>HTTPS Secure Web</td>
+                            <td>TCP</td>
+                            <td>443</td>
+                            <td>0.0.0.0/0</td>
+                            <td><span class="status-badge allow">ALLOW</span></td>
+                            <td><button class="btn-danger" onclick="deleteRow(this)">Delete</button></td>
+                        </tr>
+                        <tr>
+                            <td>SEC-103</td>
+                            <td>SSH Access</td>
+                            <td>TCP</td>
+                            <td>22</td>
+                            <td>192.168.1.0/24</td>
+                            <td><span class="status-badge allow">ALLOW</span></td>
+                            <td><button class="btn-danger" onclick="deleteRow(this)">Delete</button></td>
+                        </tr>
+                        <tr>
+                            <td>SEC-104</td>
+                            <td>Database Access</td>
+                            <td>TCP</td>
+                            <td>5432</td>
+                            <td>0.0.0.0/0</td>
+                            <td><span class="status-badge deny">DENY</span></td>
+                            <td><button class="btn-danger" onclick="deleteRow(this)">Delete</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
     </main>
 
-    <!-- Deploy Modal Popup -->
+    <!-- Modal: Deploy Service -->
     <div class="modal" id="deployModal">
         <div class="modal-content">
             <h3>Deploy New Container</h3>
@@ -447,18 +746,58 @@
                     </select>
                 </div>
                 <div class="modal-buttons">
-                    <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="button" class="btn-secondary" onclick="closeModal('deployModal')">Cancel</button>
                     <button type="submit" class="btn-primary">Deploy</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Scripts for Logic & Charts -->
+    <!-- Modal: Add Security Rule -->
+    <div class="modal" id="securityModal">
+        <div class="modal-content">
+            <h3>Add Firewall Security Rule</h3>
+            <form onsubmit="handleAddSecurityRule(event)">
+                <div class="form-group">
+                    <label>Rule Description</label>
+                    <input type="text" id="secRuleName" required placeholder="e.g. Custom API Port">
+                </div>
+                <div class="form-group">
+                    <label>Port</label>
+                    <input type="number" id="secPort" required placeholder="8080">
+                </div>
+                <div class="form-group">
+                    <label>Action</label>
+                    <select id="secAction">
+                        <option value="ALLOW">ALLOW</option>
+                        <option value="DENY">DENY</option>
+                    </select>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn-secondary" onclick="closeModal('securityModal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Rule</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
     <script>
-        // 1. Line Chart: Live Traffic Simulation
+        // 1. Navigation / Tab Switching Logic
+        function switchView(viewName, element) {
+            // Hide all view sections
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active-view'));
+            // Remove active class from nav links
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+
+            // Show target section & highlight active nav link
+            document.getElementById(`view-${viewName}`).classList.add('active-view');
+            element.classList.add('active');
+        }
+
+        // 2. Chart.js Setup
         const ctx1 = document.getElementById('trafficChart').getContext('2d');
-        const trafficChart = new Chart(ctx1, {
+        new Chart(ctx1, {
             type: 'line',
             data: {
                 labels: ['10:00', '10:05', '10:10', '10:15', '10:20', '10:25'],
@@ -474,7 +813,6 @@
             options: { responsive: true, plugins: { legend: { display: false } } }
         });
 
-        // 2. Doughnut Chart: Cluster Breakdown
         const ctx2 = document.getElementById('clusterChart').getContext('2d');
         new Chart(ctx2, {
             type: 'doughnut',
@@ -490,30 +828,44 @@
 
         // 3. Live Log Generator Simulation
         const terminal = document.getElementById('terminalConsole');
+        const fullTerminal = document.getElementById('fullTerminalConsole');
         const logMessages = [
             "[HEALTH CHECK] auth-service-api response time: 24ms (OK)",
             "[INGRESS] Routing rules updated via NGINX ingress controller.",
             "[INFO] Auto-scaling event: Provisioned 1 additional pod.",
-            "[SECURITY] Firewall rule verified for port 443."
+            "[SECURITY] Firewall rule verified for port 443.",
+            "[WARNING] High memory consumption detected on node i-0b7e2d5678."
         ];
 
         setInterval(() => {
             const randomMsg = logMessages[Math.floor(Math.random() * logMessages.length)];
             const time = new Date().toLocaleTimeString();
-            terminal.innerHTML += `[${time}] ${randomMsg}<br>`;
-            terminal.scrollTop = terminal.scrollHeight;
+            const formattedLog = `[${time}] ${randomMsg}<br>`;
+
+            if (terminal) {
+                terminal.innerHTML += formattedLog;
+                terminal.scrollTop = terminal.scrollHeight;
+            }
+            if (fullTerminal) {
+                fullTerminal.innerHTML += formattedLog;
+                fullTerminal.scrollTop = fullTerminal.scrollHeight;
+            }
         }, 3500);
 
-        // 4. Modal Open/Close Controls
-        function openModal() {
-            document.getElementById('deployModal').style.display = 'flex';
+        function clearTerminalLogs() {
+            document.getElementById('fullTerminalConsole').innerHTML = '[LOGS CLEARED]<br>';
         }
 
-        function closeModal() {
-            document.getElementById('deployModal').style.display = 'none';
+        // 4. Modal Controls
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
         }
 
-        // 5. Dynamic Form Handling: Adds Service directly to HTML Table
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        // 5. Dynamic Form Handling
         function handleDeploy(event) {
             event.preventDefault();
             const name = document.getElementById('serviceName').value;
@@ -530,21 +882,46 @@
                 <td>100.0%</td>
             `;
 
-            terminal.innerHTML += `[DEPLOYMENT SUCCESS] Deployed ${name} to ${env} environment.<br>`;
-            terminal.scrollTop = terminal.scrollHeight;
-
+            closeModal('deployModal');
             document.getElementById('deployForm').reset();
-            closeModal();
         }
 
-        // 6. Search Filter Logic for Table
-        function filterTable() {
-            const input = document.getElementById("searchInput").value.toUpperCase();
-            const rows = document.getElementById("serviceTable").getElementsByTagName("tr");
+        function handleAddSecurityRule(event) {
+            event.preventDefault();
+            const name = document.getElementById('secRuleName').value;
+            const port = document.getElementById('secPort').value;
+            const action = document.getElementById('secAction').value;
+
+            const table = document.getElementById('securityTable').getElementsByTagName('tbody')[0];
+            const newRow = table.insertRow(0);
+            const badgeClass = action === 'ALLOW' ? 'allow' : 'deny';
+
+            newRow.innerHTML = `
+                <td>SEC-${Math.floor(100 + Math.random() * 900)}</td>
+                <td>${name}</td>
+                <td>TCP</td>
+                <td>${port}</td>
+                <td>0.0.0.0/0</td>
+                <td><span class="status-badge ${badgeClass}">${action}</span></td>
+                <td><button class="btn-danger" onclick="deleteRow(this)">Delete</button></td>
+            `;
+
+            closeModal('securityModal');
+        }
+
+        function deleteRow(btn) {
+            const row = btn.parentNode.parentNode;
+            row.parentNode.removeChild(row);
+        }
+
+        // 6. Generic Table Search Filter
+        function filterTable(inputElement, tableId) {
+            const filter = inputElement.value.toUpperCase();
+            const rows = document.getElementById(tableId).getElementsByTagName("tr");
 
             for (let i = 1; i < rows.length; i++) {
                 let text = rows[i].textContent || rows[i].innerText;
-                rows[i].style.display = text.toUpperCase().indexOf(input) > -1 ? "" : "none";
+                rows[i].style.display = text.toUpperCase().indexOf(filter) > -1 ? "" : "none";
             }
         }
     </script>
