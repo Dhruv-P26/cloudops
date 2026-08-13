@@ -29,3 +29,4 @@ deploy-to-ec2:
         docker rm cloudops-app || true &&
         docker pull dhruv2608prajapati/cloudops:v1 &&
         docker run -d --name cloudops-app -p 8080:80 dhruv2608prajapati/cloudops:v1"
+         
