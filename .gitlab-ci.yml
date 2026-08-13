@@ -25,7 +25,7 @@ deploy-to-ec2:
   script:
     - ssh ubuntu@3.110.122.93 "
         docker login -u '$DOCKERHUB_USER' -p '$DOCKERHUB_PASSWORD' &&
-        docker stop netflix-app || true &&
-        docker rm netflix-app || true &&
+        docker stop cloudops-app || true &&
+        docker rm cloudops-app || true &&
         docker pull dhruv2608prajapati/cloudops:v1 &&
-        docker run -d --name cloudops-app -p 5000:5000 dhruv2608prajapati/cloudops:v1"
+        docker run -d --name cloudops-app -p 8080:80 dhruv2608prajapati/cloudops:v1"
